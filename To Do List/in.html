@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>To-Do List App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        
+        .todo-app {
+            width: 100%;
+            max-width: 700px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filters button {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 2px solid #3498db;
+            background: transparent;
+            color: #3498db;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .filters button.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        input[type="text"], input[type="date"], select {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            min-width: 200px;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.2);
+        }
+        
+        button.primary {
+            padding: 12px 25px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: 500;
+        }
+        
+        button.primary:hover {
+            background: #c0392b;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        ul li {
+            padding: 15px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+            border: 1px solid #ecf0f1;
+            cursor: pointer;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        ul li.checked {
+            background: #ecf0f1;
+            text-decoration: line-through;
+            color: #95a5a6;
+        }
+        
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .category-tag {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .work {
+            background: #3498db;
+            color: white;
+        }
+        
+        .personal {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .delete-btn {
+            color: #e74c3c;
+            cursor: pointer;
+            padding: 5px;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .stats {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            padding: 0 10px;
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+            background: #ecf0f1;
+            border-radius: 10px;
+            height: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #9b59b6);
+            border-radius: 10px;
+            transition: width 0.5s ease, background 0.3s ease;
+            position: relative;
+            width: 0%;
+        }
+        
+        .progress-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.8em;
+            mix-blend-mode: difference;
+        }
+    </style>
+</head>
+<body>
+<div class="todo-app">
+    <h2>My Tasks 📋</h2>
+    <div class="filters">
+        <button class="active" onclick="setFilter('all')">All</button>
+        <button onclick="setFilter('work')">Work</button>
+        <button onclick="setFilter('personal')">Personal</button>
+    </div>
+    <div class="row">
+        <input type="text" id="input-box" placeholder="Add new task...">
+        <select id="task-category">
+            <option value="personal">Personal</option>
+            <option value="work">Work</option>
+        </select>
+        <input type="date" id="task-date">
+        <button class="primary" onclick="addTask()">Add</button>
+    </div>
+    <ul id="list-container"></ul>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar">
+            <span class="progress-text" id="progress-text">0%</span>
+        </div>
+    </div>
+    
+    <div class="stats">
+        <span id="task-count">0 tasks</span>
+        <span id="completed-count">0 completed</span>
+    </div>
+</div>
+<script>
+    const state = {
+        tasks: JSON.parse(localStorage.getItem('tasks')) || [],
+        currentFilter: 'all'
+    };
+
+    const elements = {
+        inputBox: document.getElementById('input-box'),
+        listContainer: document.getElementById('list-container'),
+        taskCount: document.getElementById('task-count'),
+        completedCount: document.getElementById('completed-count'),
+        taskDate: document.getElementById('task-date'),
+        taskCategory: document.getElementById('task-category'),
+        progressBar: document.getElementById('progress-bar'),
+        progressText: document.getElementById('progress-text')
+    };
+
+    function addTask() {
+        const text = elements.inputBox.value.trim();
+        if (!text) return;
+
+        const newTask = {
+            id: Date.now(),
+            text,
+            category: elements.taskCategory.value,
+            date: elements.taskDate.value,
+            completed: false,
+            createdAt: new Date().toISOString()
+        };
+
+        state.tasks = [newTask, ...state.tasks];
+        saveState();
+        renderTasks();
+        elements.inputBox.value = '';
+        elements.inputBox.focus();
+    }
+
+    function renderTasks() {
+        elements.listContainer.innerHTML = '';
+        
+        const filteredTasks = state.tasks.filter(task => {
+            if (state.currentFilter === 'all') return true;
+            return task.category === state.currentFilter;
+        });
+
+        filteredTasks.forEach(task => {
+            const li = document.createElement('li');
+            if (task.completed) li.classList.add('checked');
+            
+            li.innerHTML = `
+                <div>
+                    ${task.text}
+                    <div class="task-meta">
+                        <span class="category-tag ${task.category}">${task.category}</span>
+                        <span>${task.date || 'No deadline'}</span>
+                    </div>
+                </div>
+                <span class="delete-btn" onclick="deleteTask(${task.id})">✕</span>
+            `;
+
+            li.addEventListener('click', () => toggleTask(task.id));
+            elements.listContainer.appendChild(li);
+        });
+
+        updateStats();
+    }
+
+    function toggleTask(id) {
+        state.tasks = state.tasks.map(task => 
+            task.id === id ? {...task, completed: !task.completed} : task
+        );
+        saveState();
+        renderTasks();
+    }
+
+    function deleteTask(id) {
+        state.tasks = state.tasks.filter(task => task.id !== id);
+        saveState();
+        renderTasks();
+    }
+
+    function setFilter(filter) {
+        state.currentFilter = filter;
+        document.querySelectorAll('.filters button').forEach(btn => 
+            btn.classList.toggle('active', btn.textContent.toLowerCase() === filter)
+        );
+        renderTasks();
+    }
+
+    function updateStats() {
+        const visibleTasks = state.tasks.filter(task => {
+            if (state.currentFilter === 'all') return true;
+            return task.category === state.currentFilter;
+        });
+        
+        const total = visibleTasks.length;
+        const completed = visibleTasks.filter(t => t.completed).length;
+        const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+        
+        elements.taskCount.textContent = `${total} task${total !== 1 ? 's' : ''}`;
+        elements.completedCount.textContent = `${completed} completed`;
+        
+        elements.progressBar.style.width = `${progress}%`;
+        elements.progressText.textContent = `${progress}%`;
+        
+        if(progress === 100) {
+            elements.progressBar.style.background = '#2ecc71';
+        } else {
+            elements.progressBar.style.background = 'linear-gradient(90deg, #3498db, #9b59b6)';
+        }
+    }
+
+    function saveState() {
+        localStorage.setItem('tasks', JSON.stringify(state.tasks));
+    }
+
+    // Event Listeners
+    elements.inputBox.addEventListener('keypress', e => e.key === 'Enter' && addTask());
+    window.addEventListener('load', renderTasks);
+</script>
+</body>
+</html>
